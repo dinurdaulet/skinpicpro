@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkinPicPro - Personalized Skin Analysis</title>
+    <style>
+        :root {
+            --primary: #A8D8EA;
+            --secondary: #AA96DA;
+            --accent: #FCBAD3;
+            --light: #FFFFD2;
+            --dark: #5C5C5C;
+            --text: #333333;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: var(--light);
+            color: var(--text);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 100%;
+            padding: 20px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            padding: 20px 0;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+        
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--secondary);
+            margin-bottom: 10px;
+        }
+        
+        .tagline {
+            color: var(--dark);
+            font-size: 0.9rem;
+        }
+        
+        .section {
+            background-color: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        
+        h2 {
+            color: var(--secondary);
+            margin-bottom: 15px;
+            font-size: 1.4rem;
+        }
+        
+        .btn {
+            background-color: var(--secondary);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 30px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-block;
+            text-align: center;
+            width: 100%;
+            margin: 10px 0;
+        }
+        
+        .btn:hover {
+            background-color: var(--primary);
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background-color: var(--accent);
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background-color: #e0e0e0;
+            border-radius: 4px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background-color: var(--secondary);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        .question {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        
+        select, input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            margin-bottom: 10px;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .results-section {
+            display: none;
+        }
+        
+        .recommendation-category {
+            margin-bottom: 25px;
+        }
+        
+        .recommendation-item {
+            background-color: var(--light);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .product-name {
+            font-weight: bold;
+            color: var(--secondary);
+        }
+        
+        .product-details {
+            font-size: 0.9rem;
+            color: var(--dark);
+            margin-top: 5px;
+        }
+        
+        .price-tag {
+            color: var(--accent);
+            font-weight: bold;
+            margin-top: 5px;
+        }
+        
+        .camera-container {
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        #video {
+            width: 100%;
+            max-width: 400px;
+            border-radius: 10px;
+            background-color: #f0f0f0;
+        }
+        
+        .camera-controls {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .camera-btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+        
+        #capturedImage {
+            max-width: 100%;
+            border-radius: 10px;
+            margin-top: 15px;
+            display: none;
+        }
+        
+        .loader {
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid var(--secondary);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+            display: none;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+        
+        .nav-btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            width: 48%;
+        }
+        
+        .nav-btn:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">SkinPicPro</div>
+            <div class="tagline">Personalized Skin Analysis & Recommendations</div>
+        </header>
+        
+        <!-- Introduction Section -->
+        <section id="intro-section" class="section">
+            <h2>Welcome to Your Personalized Skin Journey</h2>
+            <p>Our AI-powered skin analyzer provides customized recommendations based on your unique skin profile, ethnicity, lifestyle, and preferences.</p>
+            <p>Get ready for a skin analysis that's truly personalized just for you!</p>
+            <button id="start-btn" class="btn">Start Skin Analysis</button>
+        </section>
+        
+        <!-- Questions Section -->
+        <section id="questions-section" class="section hidden">
+            <h2>Skin Profile Questions</h2>
+            <div class="progress-bar">
+                <div class="progress" id="progress"></div>
+            </div>
+            
+            <div id="question-container">
+                <!-- Questions will be dynamically inserted here -->
+            </div>
+            
+            <div class="nav-buttons">
+                <button id="prev-btn" class="nav-btn" disabled>Previous</button>
+                <button id="next-btn" class="nav-btn">Next</button>
+            </div>
+        </section>
+        
+        <!-- Face Scanner Section -->
+        <section id="scanner-section" class="section hidden">
+            <h2>Face Analysis</h2>
+            <p>For the most accurate results, please allow camera access and take a clear photo of your face.</p>
+            
+            <div class="camera-container">
+                <video id="video" autoplay></video>
+                <canvas id="canvas" class="hidden"></canvas>
+                <img id="capturedImage" alt="Captured face">
+                
+                <div class="camera-controls">
+                    <button id="capture-btn" class="camera-btn">Capture Photo</button>
+                    <button id="retake-btn" class="camera-btn hidden">Retake</button>
+                </div>
+                
+                <p>Or upload a high-quality photo:</p>
+                <input type="file" id="upload-photo" accept="image/*">
+            </div>
+            
+            <div class="nav-buttons">
+                <button id="back-to-questions" class="nav-btn">Back to Questions</button>
+                <button id="analyze-btn" class="nav-btn" disabled>Analyze My Skin</button>
+            </div>
+        </section>
+        
+        <!-- Loading Section -->
+        <section id="loading-section" class="section hidden">
+            <h2>Analyzing Your Skin Profile</h2>
+            <p>Our AI is processing your information to create personalized recommendations...</p>
+            <div class="loader"></div>
+        </section>
+        
+        <!-- Results Section -->
+        <section id="results-section" class="section hidden">
+            <h2>Your Personalized Recommendations</h2>
+            
+            <div class="recommendation-category">
+                <h3>Skincare Products</h3>
+                <div id="products-container">
+                    <!-- Products will be dynamically inserted here -->
+                </div>
+            </div>
+            
+            <div class="recommendation-category">
+                <h3>Supplements</h3>
+                <div id="supplements-container">
+                    <!-- Supplements will be dynamically inserted here -->
+                </div>
+            </div>
+            
+            <div class="recommendation-category">
+                <h3>Dietary Recommendations</h3>
+                <div id="diet-container">
+                    <!-- Dietary recommendations will be dynamically inserted here -->
+                </div>
+            </div>
+            
+            <button id="restart-btn" class="btn">Start New Analysis</button>
+        </section>
+    </div>
+
+        <script>
+    // Questions data
+    const questions = [
+        {
+            id: 1,
+            text: "What skin type do you have?",
+            options: ["Oily", "Dry", "Combination", "Normal", "Sensitive"]
+        },
+        {
+            id: 2,
+            text: "What is your ethnicity?",
+            options: ["Asian", "African", "Caucasian/European", "Hispanic/Latino", "Middle Eastern", "Mixed", "Other"]
+        },
+        {
+            id: 3,
+            text: "How old are you?",
+            options: ["Under 18", "18-25", "26-35", "36-45", "46-55", "56-65", "Over 65"]
+        },
+        {
+            id: 4,
+            text: "How is your diet?",
+            options: ["Mostly plant-based", "Balanced mix", "High in processed foods", "High protein", "Low carb", "Other"]
+        },
+        {
+            id: 5,
+            text: "Do you suffer any skin conditions?",
+            options: ["Acne", "Eczema", "Psoriasis", "Rosacea", "Hyperpigmentation", "None", "Other"]
+        },
+        {
+            id: 6,
+            text: "Do you have a family history of skin conditions?",
+            options: ["Yes", "No", "Not sure"]
+        },
+        {
+            id: 7,
+            text: "Do you smoke?",
+            options: ["Yes, regularly", "Occasionally", "No", "Former smoker"]
+        },
+        {
+            id: 8,
+            text: "Do you drink alcohol?",
+            options: ["Regularly", "Occasionally", "Rarely", "Never"]
+        },
+        {
+            id: 9,
+            text: "What is your typical stress level?",
+            options: ["Very high", "High", "Moderate", "Low", "Very low"]
+        }
+    ];
+
+    // Product Database
+    const productDatabase = {
+      combination: {
+        cleansers: [
+          {
+            name: "CeraVe Foaming Facial Cleanser",
+            brand: "CeraVe",
+            price: "$15-18",
+            keyIngredients: ["Ceramides", "Niacinamide", "Hyaluronic Acid"],
+            benefits: ["Gentle cleansing", "Maintains skin barrier", "Non-drying"],
+            targetEthnicity: ["All"],
+            rating: 4.7,
+            dermatologistRecommended: true,
+            bestFor: ["Combination skin", "Sensitive skin"],
+            pricePoint: "affordable"
+          }
+        ],
+        serums: [
+          {
+            name: "The Ordinary Niacinamide 10% + Zinc 1%",
+            brand: "The Ordinary",
+            price: "$6-8",
+            keyIngredients: ["Niacinamide", "Zinc"],
+            benefits: ["Oil control", "Pore refinement", "Brightening"],
+            targetEthnicity: ["All"],
+            rating: 4.6,
+            dermatologistRecommended: true,
+            bestFor: ["Oily areas", "Acne-prone"],
+            pricePoint: "affordable"
+          }
+        ],
+        moisturizers: [
+          {
+            name: "Neutrogena Hydro Boost Water Gel",
+            brand: "Neutrogena",
+            price: "$18-22",
+            keyIngredients: ["Hyaluronic Acid"],
+            benefits: ["Hydration", "Oil-free", "Lightweight"],
+            targetEthnicity: ["All"],
+            rating: 4.4,
+            dermatologistRecommended: true,
+            bestFor: ["Combination skin", "Dehydrated skin"],
+            pricePoint: "affordable"
+          }
+        ],
+        sunscreens: [
+          {
+            name: "Beauty of Joseon Relief Sun SPF 50+",
+            brand: "Beauty of Joseon",
+            price: "$12-15",
+            keyIngredients: ["Rice Extract", "Ginseng"],
+            benefits: ["High protection", "Non-greasy", "Brightening"],
+            targetEthnicity: ["Asian"],
+            rating: 4.8,
+            dermatologistRecommended: false,
+            bestFor: ["Sensitive skin", "Asian skin types"],
+            pricePoint: "affordable"
+          }
+        ]
+      },
+      dry: {
+        cleansers: [
+          {
+            name: "Heartleaf Quercetinol Pore Deep Cleansing Foam",
+            brand: "Anua",
+            price: "$18-22",
+            keyIngredients: ["Heartleaf Extract", "Quercetinol"],
+            benefits: ["Gentle cleansing", "Anti-inflammatory"],
+            targetEthnicity: ["Asian"],
+            rating: 4.6,
+            dermatologistRecommended: false,
+            bestFor: ["Dry skin", "Sensitive skin"],
+            pricePoint: "mid-range"
+          }
+        ],
+        moisturizers: [
+          {
+            name: "BYOMA Moisturizing Gel Cream",
+            brand: "BYOMA",
+            price: "$16-20",
+            keyIngredients: ["Ceramides", "Tri-Lipid Complex"],
+            benefits: ["Lightweight hydration", "Barrier support", "Non-greasy"],
+            targetEthnicity: ["All"],
+            rating: 4.4,
+            dermatologistRecommended: true,
+            bestFor: ["Dry skin", "Sensitive skin"],
+            pricePoint: "affordable"
+          }
+        ]
+      },
+      oily: {
+        cleansers: [
+          {
+            name: "CeraVe Acne Foaming Cleanser",
+            brand: "CeraVe",
+            price: "$15-18",
+            keyIngredients: ["Benzoyl Peroxide", "Ceramides"],
+            benefits: ["Acne treatment", "Oil control", "Barrier protection"],
+            targetEthnicity: ["All"],
+            rating: 4.5,
+            dermatologistRecommended: true,
+            bestFor: ["Oily skin", "Acne-prone"],
+            pricePoint: "affordable"
+          }
+        ],
+        toners: [
+          {
+            name: "Paula's Choice Skin Perfecting 2% BHA Liquid Exfoliant",
+            brand: "Paula's Choice",
+            price: "$34-37",
+            keyIngredients: ["Salicylic Acid"],
+            benefits: ["Exfoliation", "Pore unclogging", "Oil control"],
+            targetEthnicity: ["All"],
+            rating: 4.8,
+            dermatologistRecommended: true,
+            bestFor: ["Oily skin", "Acne-prone", "Large pores"],
+            pricePoint: "mid-range"
+          }
+        ]
+      },
+      aging: {
+        serums: [
+          {
+            name: "Sulwhasoo First Care Activating Serum",
+            brand: "Sulwhasoo",
+            price: "$85-95",
+            keyIngredients: ["Korean Herbal Extracts"],
+            benefits: ["Anti-aging", "Brightening", "Hydration"],
+            targetEthnicity: ["Asian"],
+            rating: 4.7,
+            dermatologistRecommended: false,
+            bestFor: ["Mature skin", "Preventative care"],
+            pricePoint: "luxury"
+          }
+        ]
+      }
+    };
+
+    // Supplement Database
+    const supplementDatabase = {
+      drySkin: [
+        {
+          name: "Omega-3 Fish Oil",
+          brand: "Nordic Naturals",
+          price: "$20-25",
+          keyIngredients: ["EPA", "DHA"],
+          benefits: ["Skin hydration", "Anti-inflammatory", "Barrier function"],
+          dosage: "1000-2000mg daily",
+          targetEthnicity: ["All"],
+          rating: 4.6
+        }
+      ],
+      oilySkin: [
+        {
+          name: "Zinc Supplement",
+          brand: "Nature's Bounty",
+          price: "$10-15",
+          keyIngredients: ["Zinc Gluconate"],
+          benefits: ["Oil regulation", "Acne control", "Healing"],
+          dosage: "15-30mg daily",
+          targetEthnicity: ["All"],
+          rating: 4.3
+        }
+      ],
+      combination: [
+        {
+          name: "Omega-3 Fish Oil",
+          brand: "Nordic Naturals",
+          price: "$20-25",
+          keyIngredients: ["EPA", "DHA"],
+          benefits: ["Balances oil production", "Reduces inflammation", "Hydrates dry areas"],
+          dosage: "1000-2000mg daily",
+          targetEthnicity: ["All"],
+          rating: 4.6
+        }
+      ]
+    };
+
+    // Dietary Recommendations
+    const dietaryRecommendations = {
+      "Mostly plant-based": {
+        recommendations: [
+          "Add flax seeds and walnuts for omega-3",
+          "Include more colorful berries for antioxidants"
+        ],
+        reasoning: "Plant-based diets are great for skin but may lack certain fatty acids"
+      },
+      "Balanced mix": {
+        recommendations: [
+          "Maintain current variety",
+          "Focus on colorful vegetables"
+        ],
+        reasoning: "Your balanced diet provides good skin support"
+      },
+      "High in processed foods": {
+        recommendations: [
+          "Reduce sugar and processed snacks",
+          "Add more whole foods gradually"
+        ],
+        reasoning: "Processed foods can increase inflammation and oil production"
+      }
+    };
+
+    // DOM elements
+    const introSection = document.getElementById('intro-section');
+    const questionsSection = document.getElementById('questions-section');
+    const scannerSection = document.getElementById('scanner-section');
+    const loadingSection = document.getElementById('loading-section');
+    const resultsSection = document.getElementById('results-section');
+    
+    const startBtn = document.getElementById('start-btn');
+    const prevBtn = document.getElementById('prev-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const backToQuestionsBtn = document.getElementById('back-to-questions');
+    const analyzeBtn = document.getElementById('analyze-btn');
+    const restartBtn = document.getElementById('restart-btn');
+    
+    const questionContainer = document.getElementById('question-container');
+    const progressBar = document.getElementById('progress');
+    
+    const video = document.getElementById('video');
+    const canvas = document.getElementById('canvas');
+    const capturedImage = document.getElementById('capturedImage');
+    const captureBtn = document.getElementById('capture-btn');
+    const retakeBtn = document.getElementById('retake-btn');
+    const uploadPhoto = document.getElementById('upload-photo');
+    
+    const productsContainer = document.getElementById('products-container');
+    const supplementsContainer = document.getElementById('supplements-container');
+    const dietContainer = document.getElementById('diet-container');
+    
+    const loader = document.querySelector('.loader');
+
+    // State management
+    let currentQuestionIndex = 0;
+    let userAnswers = {};
+    let stream = null;
+
+    // Initialize the application
+    function init() {
+        startBtn.addEventListener('click', startQuestionnaire);
+        prevBtn.addEventListener('click', showPreviousQuestion);
+        nextBtn.addEventListener('click', showNextQuestion);
+        backToQuestionsBtn.addEventListener('click', goBackToQuestions);
+        analyzeBtn.addEventListener('click', analyzeSkin);
+        restartBtn.addEventListener('click', restartAnalysis);
+        
+        captureBtn.addEventListener('click', capturePhoto);
+        retakeBtn.addEventListener('click', retakePhoto);
+        uploadPhoto.addEventListener('change', handlePhotoUpload);
+        
+        // Initialize camera
+        initCamera();
+    }
+
+    // Start the questionnaire
+    function startQuestionnaire() {
+        introSection.classList.add('hidden');
+        questionsSection.classList.remove('hidden');
+        showQuestion(currentQuestionIndex);
+    }
+
+    // Show a specific question
+    function showQuestion(index) {
+        questionContainer.innerHTML = '';
+        
+        const question = questions[index];
+        const questionElement = document.createElement('div');
+        questionElement.className = 'question';
+        
+        const questionText = document.createElement('h3');
+        questionText.textContent = question.text;
+        questionElement.appendChild(questionText);
+        
+        question.options.forEach(option => {
+            const label = document.createElement('label');
+            const input = document.createElement('input');
+            input.type = 'radio';
+            input.name = `question-${question.id}`;
+            input.value = option;
+            
+            // Check if this option was previously selected
+            if (userAnswers[question.id] === option) {
+                input.checked = true;
+            }
+            
+            input.addEventListener('change', () => {
+                userAnswers[question.id] = option;
+                updateNavigationButtons();
+            });
+            
+            label.appendChild(input);
+            label.appendChild(document.createTextNode(option));
+            questionElement.appendChild(label);
+        });
+        
+        questionContainer.appendChild(questionElement);
+        
+        // Update progress bar
+        const progressPercentage = ((index + 1) / questions.length) * 100;
+        progressBar.style.width = `${progressPercentage}%`;
+        
+        updateNavigationButtons();
+    }
+
+    // Show previous question
+    function showPreviousQuestion() {
+        if (currentQuestionIndex > 0) {
+            currentQuestionIndex--;
+            showQuestion(currentQuestionIndex);
+        }
+    }
+
+    // Show next question
+    function showNextQuestion() {
+        // Check if current question is answered
+        const currentQuestion = questions[currentQuestionIndex];
+        if (!userAnswers[currentQuestion.id]) {
+            alert('Please select an answer before continuing.');
+            return;
+        }
+        
+        if (currentQuestionIndex < questions.length - 1) {
+            currentQuestionIndex++;
+            showQuestion(currentQuestionIndex);
+        } else {
+            // All questions answered, move to scanner section
+            questionsSection.classList.add('hidden');
+            scannerSection.classList.remove('hidden');
+        }
+    }
+
+    // Update navigation buttons state
+    function updateNavigationButtons() {
+        prevBtn.disabled = currentQuestionIndex === 0;
+        
+        const currentQuestion = questions[currentQuestionIndex];
+        nextBtn.disabled = !userAnswers[currentQuestion.id];
+        
+        // Enable analyze button if we have a photo
+        const hasPhoto = capturedImage.style.display === 'block' || 
+                        (uploadPhoto.files && uploadPhoto.files.length > 0);
+        analyzeBtn.disabled = !hasPhoto;
+    }
+
+    // Go back to questions from scanner
+    function goBackToQuestions() {
+        scannerSection.classList.add('hidden');
+        questionsSection.classList.remove('hidden');
+    }
+
+    // Initialize camera
+    function initCamera() {
+        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+            navigator.mediaDevices.getUserMedia({ video: true })
+                .then(function(mediaStream) {
+                    stream = mediaStream;
+                    video.srcObject = stream;
+                })
+                .catch(function(error) {
+                    console.error("Camera error: ", error);
+                    alert("Unable to access camera. Please use the upload option instead.");
+                });
+        } else {
+            alert("Your browser doesn't support camera access. Please use the upload option.");
+        }
+    }
+
+    // Capture photo from camera
+    function capturePhoto() {
+        const context = canvas.getContext('2d');
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        context.drawImage(video, 0, 0, canvas.width, canvas.height);
+        
+        // Convert to data URL and display
+        capturedImage.src = canvas.toDataURL('image/png');
+        capturedImage.style.display = 'block';
+        video.style.display = 'none';
+        captureBtn.classList.add('hidden');
+        retakeBtn.classList.remove('hidden');
+        
+        updateNavigationButtons();
+    }
+
+    // Retake photo
+    function retakePhoto() {
+        capturedImage.style.display = 'none';
+        video.style.display = 'block';
+        captureBtn.classList.remove('hidden');
+        retakeBtn.classList.add('hidden');
+        
+        updateNavigationButtons();
+    }
+
+    // Handle photo upload
+    function handlePhotoUpload(event) {
+        const file = event.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                capturedImage.src = e.target.result;
+                capturedImage.style.display = 'block';
+                video.style.display = 'none';
+                captureBtn.classList.add('hidden');
+                retakeBtn.classList.remove('hidden');
+                
+                updateNavigationButtons();
+            };
+            reader.readAsDataURL(file);
+        }
+    }
+
+    // Analyze skin
+    function analyzeSkin() {
+        scannerSection.classList.add('hidden');
+        loadingSection.classList.remove('hidden');
+        loader.style.display = 'block';
+        
+        setTimeout(() => {
+            loadingSection.classList.add('hidden');
+            resultsSection.classList.remove('hidden');
+            displayRecommendations();
+        }, 2000);
+    }
+
+    // Display recommendations
+    function displayRecommendations() {
+        const userProfile = getUserProfileFromAnswers();
+        const recommendations = generateRecommendations(userProfile);
+        
+        displayProducts(recommendations.products);
+        displaySupplements(recommendations.supplements);
+        displayDiet(recommendations.diet);
+    }
+
+    function getUserProfileFromAnswers() {
+        return {
+            skinType: userAnswers[1],
+            ethnicity: userAnswers[2],
+            age: userAnswers[3],
+            diet: userAnswers[4],
+            conditions: userAnswers[5],
+            familyHistory: userAnswers[6],
+            smoking: userAnswers[7],
+            alcohol: userAnswers[8],
+            stress: userAnswers[9]
+        };
+    }
+
+    function generateRecommendations(userProfile) {
+        let recommendations = {
+            products: [],
+            supplements: [],
+            diet: []
+        };
+
+        const skinType = userProfile.skinType ? userProfile.skinType.toLowerCase() : 'combination';
+        const ethnicity = userProfile.ethnicity || 'Asian';
+        const age = userProfile.age || '26-35';
+        
+        if (productDatabase[skinType]) {
+            recommendations.products = getTopProductsByCategory(productDatabase[skinType], ethnicity);
+        }
+        
+        if (age.includes("36") || age.includes("46") || age.includes("56") || age.includes("Over")) {
+            if (productDatabase.aging) {
+                recommendations.products = recommendations.products.concat(
+                    getTopProductsByCategory(productDatabase.aging, ethnicity)
+                );
+            }
+        }
+        
+        recommendations.supplements = supplementDatabase[skinType] || [];
+        recommendations.diet = dietaryRecommendations[userProfile.diet] || dietaryRecommendations["Balanced mix"];
+
+        return recommendations;
+    }
+
+    function getTopProductsByCategory(category, ethnicity) {
+        let products = [];
+        
+        Object.keys(category).forEach(cat => {
+            if (category[cat].length > 0) {
+                const filtered = category[cat].filter(product => 
+                    product.targetEthnicity.includes("All") || 
+                    product.targetEthnicity.includes(ethnicity.split('/')[0])
+                );
+                
+                if (filtered.length > 0) {
+                    products.push(filtered[0]);
+                } else if (category[cat].length > 0) {
+                    products.push(category[cat][0]);
+                }
+            }
+        });
+        
+        return products;
+    }
+
+    function displayProducts(products) {
+        productsContainer.innerHTML = '';
+        products.forEach(product => {
+            const productElement = document.createElement('div');
+            productElement.className = 'recommendation-item';
+            productElement.innerHTML = `
+                <div class="product-name">${product.name} - ${product.brand}</div>
+                <div class="price-tag">${product.price}</div>
+                <div class="product-details">${product.benefits.join(', ')}</div>
+                <div class="product-details"><em>Key ingredients: ${product.keyIngredients.join(', ')}</em></div>
+            `;
+            productsContainer.appendChild(productElement);
+        });
+    }
+
+    function displaySupplements(supplements) {
+        supplementsContainer.innerHTML = '';
+        supplements.forEach(supplement => {
+            const supplementElement = document.createElement('div');
+            supplementElement.className = 'recommendation-item';
+            supplementElement.innerHTML = `
+                <div class="product-name">${supplement.name} - ${supplement.brand}</div>
+                <div class="price-tag">${supplement.price}</div>
+                <div class="product-details">${supplement.benefits.join(', ')}</div>
+                <div class="product-details"><em>Dosage: ${supplement.dosage}</em></div>
+            `;
+            supplementsContainer.appendChild(supplementElement);
+        });
+    }
+
+    function displayDiet(diet) {
+        dietContainer.innerHTML = '';
+        if (diet.recommendations) {
+            diet.recommendations.forEach(rec => {
+                const dietElement = document.createElement('div');
+                dietElement.className = 'recommendation-item';
+                dietElement.innerHTML = `
+                    <div class="product-name">${rec}</div>
+                    <div class="product-details"><em>${diet.reasoning}</em></div>
+                `;
+                dietContainer.appendChild(dietElement);
+            });
+        }
+    }
+
+    // Restart analysis
+    function restartAnalysis() {
+        currentQuestionIndex = 0;
+        userAnswers = {};
+        
+        resultsSection.classList.add('hidden');
+        introSection.classList.remove('hidden');
+        
+        if (stream) {
+            stream.getTracks().forEach(track => track.stop());
+        }
+        initCamera();
+        
+        capturedImage.style.display = 'none';
+        video.style.display = 'block';
+        captureBtn.classList.remove('hidden');
+        retakeBtn.classList.add('hidden');
+        uploadPhoto.value = '';
+    }
+
+    // Initialize the app when DOM is loaded
+    document.addEventListener('DOMContentLoaded', init);
+ </script>
+    
+</body>
+</html>
